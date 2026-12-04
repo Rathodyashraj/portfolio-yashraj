@@ -20,7 +20,7 @@ All text, links, projects and skills are in **`js/content.js`**. You don't need 
 python3 -m http.server 8000      # then open http://localhost:8000
 ```
 
-The contact form needs the Vercel function, so locally it shows the "email me directly" fallback. That's expected.
+The contact form first tries the Vercel function (`api/contact.js`). If that isn't available (running locally, or `RESEND_API_KEY` not set), it sends through [FormSubmit](https://formsubmit.co) instead. **The first FormSubmit message sends an activation email to yashrajrathod491@gmail.com. Click "Activate Form" in that email once**, and every message after that is delivered.
 
 ## Deploy on Vercel
 

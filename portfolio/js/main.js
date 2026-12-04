@@ -378,6 +378,43 @@
   }
 
   /* ───────────── Contact form ───────────── */
+  // 1) Vercel function (api/contact.js, needs RESEND_API_KEY). 2) If that isn't
+  // available, FormSubmit (https://formsubmit.co): no key, emails S.email directly.
+  async function sendMessage(data) {
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (res.ok) return;
+      // Bad input or rate limit: report it instead of retrying elsewhere.
+      if (res.status === 400 || res.status === 429) {
+        const json = await res.json().catch(() => ({}));
+        throw Object.assign(new Error(json.error || "Request failed"), { final: true });
+      }
+    } catch (err) {
+      if (err.final) throw err;
+    }
+
+    const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(S.email)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        name: data.name,
+        email: data.email,
+        purpose: data.purpose,
+        message: data.message,
+        _subject: `[Portfolio] ${data.purpose}: ${data.name}`,
+        _replyto: data.email,
+        _template: "table",
+        _captcha: "false",
+      }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || String(json.success) !== "true") throw new Error(json.message || "Request failed");
+  }
+
   function setupContact() {
     const form = $("#contactForm");
     const status = $(".form-status", form);
@@ -400,13 +437,9 @@
       $("span", btn).textContent = "Sending...";
       setStatus("");
       try {
-        const res = await fetch("/api/contact", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data),
-        });
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(json.error || "Request failed");
+        // Spam trap: bots fill the hidden field. Pretend success, send nothing.
+        if (data.company) { form.reset(); return setStatus("Thanks! Your message is on its way. I'll reply soon.", "ok"); }
+        await sendMessage(data);
         form.reset();
         setStatus("Thanks! Your message is on its way. I'll reply soon.", "ok");
       } catch (err) {
