@@ -88,6 +88,24 @@ window.SITE = {
       ],
     },
     {
+      name: "ProcureHub",
+      tag: "Full Stack · AI",
+      date: "DEC 2026",
+      repo: "https://github.com/Rathodyashraj/ProcureHub",
+      url: "github.com/Rathodyashraj/ProcureHub",
+      description:
+        "A multi-tenant B2B procurement portal, built as a hackathon team project: contract pricing, budget checks, multi-level approvals, purchase orders and three-way invoice matching across 5 roles. PostgreSQL row-level security isolates each company, and two Gemini assistants recommend products and answer document questions with sources, while the server computes every amount.",
+      tech: ["React", "Node.js", "Express.js", "PostgreSQL", "pgvector", "Prisma", "Google Gemini"],
+      terminal: [
+        ["dim", "# purchase flow"],
+        ["out", "cart → requisition → approvals → PO"],
+        ["out", "goods receipt → three-way invoice match"],
+        ["dim", "# Ask ProcureHub"],
+        ["out", "question → pgvector HNSW → Gemini → Zod"],
+        ["ok", "every amount computed on the server, never by AI"],
+      ],
+    },
+    {
       name: "PeerShare",
       tag: "Security · P2P",
       date: "MAY 2026",
